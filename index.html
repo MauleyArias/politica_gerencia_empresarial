@@ -1,11 +1,654 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Política y Gerencia Empresarial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --grad1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --grad2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --grad3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --grad4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      --grad5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      --dark: #0f0f1a;
+      --card: #1a1a2e;
+      --card2: #16213e;
+      --text: #e8e8f0;
+      --muted: #9090b0;
+      --accent: #a78bfa;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── BACKGROUND BLOBS ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(102,126,234,0.18) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(240,93,251,0.15) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(15,15,26,0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(167,139,250,0.15);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.1rem;
+      background: var(--grad1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 1.6rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      font-size: 0.88rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 5rem 2.5rem 4rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      background: rgba(167,139,250,0.15);
+      border: 1px solid rgba(167,139,250,0.3);
+      font-size: 0.78rem; color: var(--accent);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      font-weight: 500;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero h1 span {
+      background: var(--grad1);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: var(--muted); font-size: 1.05rem;
+      max-width: 520px; margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem; font-weight: 800;
+      background: var(--grad3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* ── MAIN LAYOUT ── */
+    main {
+      position: relative; z-index: 1;
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 2rem 5rem;
+    }
+
+    /* ── SECTION TITLES ── */
+    .section-header {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 3.5rem 0 1.5rem;
+    }
+    .section-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .section-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem; font-weight: 700;
+    }
+    .section-line {
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, rgba(167,139,250,0.3), transparent);
+    }
+
+    /* ── CARDS GRID ── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+
+    /* ── NOTE CARD ── */
+    .note-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .note-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 3px;
+    }
+    .note-card.c1::before { background: var(--grad1); }
+    .note-card.c2::before { background: var(--grad2); }
+    .note-card.c3::before { background: var(--grad3); }
+    .note-card.c4::before { background: var(--grad4); }
+    .note-card.c5::before { background: var(--grad5); }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(167,139,250,0.25);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+    .card-tag {
+      display: inline-block;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.05em; text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+    .tag-purple { background: rgba(102,126,234,0.2); color: #a5b4fc; }
+    .tag-pink   { background: rgba(245,87,108,0.2);  color: #fca5a5; }
+    .tag-blue   { background: rgba(79,172,254,0.2);  color: #93c5fd; }
+    .tag-green  { background: rgba(67,233,123,0.2);  color: #6ee7b7; }
+    .tag-orange { background: rgba(254,100,0,0.2);   color: #fdba74; }
+
+    .note-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      margin-bottom: 0.6rem;
+    }
+    .note-card p {
+      font-size: 0.88rem; color: var(--muted);
+      line-height: 1.65;
+    }
+    .card-footer {
+      margin-top: 1rem; padding-top: 0.8rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.75rem; color: #6060a0;
+    }
+
+    /* ── APUNTES / EDITOR AREA ── */
+    .apunte-block {
+      background: var(--card2);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 1.2rem;
+      overflow: hidden;
+    }
+    .apunte-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 1.4rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .apunte-header:hover { background: rgba(167,139,250,0.07); }
+    .apunte-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem; font-weight: 700;
+      display: flex; align-items: center; gap: 0.7rem;
+    }
+    .unit-badge {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem; font-weight: 500;
+      padding: 0.15rem 0.6rem; border-radius: 999px;
+      background: rgba(167,139,250,0.2); color: var(--accent);
+    }
+    .chevron {
+      color: var(--muted); font-size: 0.9rem;
+      transition: transform 0.3s;
+    }
+    .apunte-body {
+      display: none;
+      padding: 0 1.4rem 1.4rem;
+    }
+    .apunte-body.open { display: block; }
+    .apunte-header.open .chevron { transform: rotate(180deg); }
+
+    .apunte-body textarea {
+      width: 100%;
+      min-height: 120px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      padding: 0.9rem 1rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .apunte-body textarea:focus {
+      border-color: rgba(167,139,250,0.45);
+    }
+    .apunte-body textarea::placeholder { color: #50507a; }
+
+    /* ── GLOSARIO ── */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+    .glossary-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.1rem 1.3rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: border-color 0.2s;
+    }
+    .glossary-item:hover { border-color: rgba(79,172,254,0.3); }
+    .glossary-term {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.92rem; font-weight: 700;
+      background: var(--grad3);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.4rem;
+    }
+    .glossary-def {
+      font-size: 0.84rem; color: var(--muted); line-height: 1.6;
+    }
+
+    /* ── TAREAS ── */
+    .task-list { display: flex; flex-direction: column; gap: 0.8rem; }
+    .task-item {
+      display: flex; align-items: center; gap: 1rem;
+      background: var(--card);
+      border-radius: 12px; padding: 1rem 1.3rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: border-color 0.2s;
+    }
+    .task-item:hover { border-color: rgba(67,233,123,0.25); }
+    .task-check {
+      width: 20px; height: 20px; border-radius: 6px;
+      border: 2px solid rgba(167,139,250,0.4);
+      flex-shrink: 0; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .task-check.done {
+      background: var(--grad4); border-color: transparent;
+    }
+    .task-check.done::after { content: '✓'; font-size: 0.75rem; color: #0f0f1a; font-weight: 700; }
+    .task-text { font-size: 0.9rem; flex: 1; }
+    .task-text.done { text-decoration: line-through; color: var(--muted); }
+    .task-date { font-size: 0.75rem; color: #50507a; }
+
+    /* ── ADD BUTTON ── */
+    .btn-add {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      background: rgba(167,139,250,0.12);
+      border: 1px solid rgba(167,139,250,0.25);
+      color: var(--accent); font-size: 0.83rem; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .btn-add:hover { background: rgba(167,139,250,0.22); }
+
+    /* ── RESUMEN CARD ── */
+    .resumen-card {
+      background: var(--card2);
+      border-radius: 16px; padding: 1.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 1.2rem;
+      position: relative; overflow: hidden;
+    }
+    .resumen-card::after {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 120px; height: 120px;
+      background: radial-gradient(circle, rgba(167,139,250,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .resumen-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem; font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+    .resumen-card ul {
+      list-style: none; display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .resumen-card ul li {
+      font-size: 0.88rem; color: var(--muted);
+      padding-left: 1.1rem; position: relative; line-height: 1.6;
+    }
+    .resumen-card ul li::before {
+      content: '▸';
+      position: absolute; left: 0;
+      color: var(--accent);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center; padding: 2rem;
+      color: #40406a; font-size: 0.8rem;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: rgba(167,139,250,0.3); border-radius: 999px; }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { gap: 1rem; }
+      .hero { padding: 3rem 1.2rem 2.5rem; }
+      main { padding: 0 1.2rem 4rem; }
+    }
+  </style>
 </head>
 <body>
-    
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">📘 P&GE</div>
+    <ul class="nav-links">
+      <li><a href="#apuntes">Apuntes</a></li>
+      <li><a href="#resumenes">Resúmenes</a></li>
+      <li><a href="#glosario">Glosario</a></li>
+      <li><a href="#tareas">Tareas</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">Materia · Universidad</div>
+    <h1>Política y<br/><span>Gerencia Empresarial</span></h1>
+    <p>Tu espacio organizado para apuntes, resúmenes, glosario y tareas de la materia.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">Unidades</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Apuntes</div></div>
+      <div class="stat"><div class="stat-num">📌</div><div class="stat-label">Tareas</div></div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- APUNTES POR UNIDAD -->
+    <div id="apuntes" class="section-header">
+      <div class="section-icon" style="background: linear-gradient(135deg,#667eea,#764ba2);">📝</div>
+      <h2>Apuntes por Unidad</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge">Unidad 1</span> Fundamentos de la Gerencia Empresarial</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="apunte-body open">
+        <textarea placeholder="Escribe tus apuntes aquí... conceptos, definiciones, ideas clave de la unidad."></textarea>
+      </div>
+    </div>
+
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge">Unidad 2</span> Política Empresarial y Toma de Decisiones</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="apunte-body">
+        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+      </div>
+    </div>
+
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge">Unidad 3</span> Planeación Estratégica</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="apunte-body">
+        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+      </div>
+    </div>
+
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge">Unidad 4</span> Liderazgo y Cultura Organizacional</div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="apunte-body">
+        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+      </div>
+    </div>
+
+    <!-- RESÚMENES -->
+    <div id="resumenes" class="section-header">
+      <div class="section-icon" style="background: linear-gradient(135deg,#4facfe,#00f2fe);">📄</div>
+      <h2>Resúmenes</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="resumen-card">
+        <div class="card-tag tag-purple">Unidad 1</div>
+        <h3>Gerencia — Ideas Clave</h3>
+        <ul>
+          <li>La gerencia coordina recursos para alcanzar objetivos.</li>
+          <li>Funciones: planear, organizar, dirigir y controlar.</li>
+          <li>El gerente toma decisiones bajo incertidumbre.</li>
+          <li>Eficiencia vs. eficacia: hacer bien vs. hacer lo correcto.</li>
+        </ul>
+      </div>
+      <div class="resumen-card">
+        <div class="card-tag tag-blue">Unidad 2</div>
+        <h3>Política Empresarial — Ideas Clave</h3>
+        <ul>
+          <li>Las políticas son guías de acción para la empresa.</li>
+          <li>Deben estar alineadas con la misión y visión.</li>
+          <li>Tipos: operativas, funcionales y estratégicas.</li>
+          <li>Ayudan a reducir conflictos y alinear decisiones.</li>
+        </ul>
+      </div>
+      <div class="resumen-card">
+        <div class="card-tag tag-green">Unidad 3</div>
+        <h3>Planeación Estratégica — Ideas Clave</h3>
+        <ul>
+          <li>Análisis FODA: base para la estrategia.</li>
+          <li>Largo plazo: define el rumbo de la organización.</li>
+          <li>Involucra a todos los niveles jerárquicos.</li>
+          <li>Las estrategias deben ser medibles y alcanzables.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- GLOSARIO -->
+    <div id="glosario" class="section-header">
+      <div class="section-icon" style="background: linear-gradient(135deg,#f093fb,#f5576c);">📖</div>
+      <h2>Glosario de Términos</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="glossary-grid">
+      <div class="glossary-item">
+        <div class="glossary-term">Gerencia</div>
+        <div class="glossary-def">Proceso de planear, organizar, dirigir y controlar los recursos de una organización para lograr sus objetivos.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Política Empresarial</div>
+        <div class="glossary-def">Conjunto de directrices que guían las decisiones y acciones dentro de una empresa.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Estrategia</div>
+        <div class="glossary-def">Plan de acción a largo plazo diseñado para alcanzar los objetivos organizacionales.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">FODA</div>
+        <div class="glossary-def">Herramienta de análisis: Fortalezas, Oportunidades, Debilidades y Amenazas de una organización.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Liderazgo</div>
+        <div class="glossary-def">Capacidad de influir en otras personas para lograr objetivos comunes de forma voluntaria.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Cultura Organizacional</div>
+        <div class="glossary-def">Conjunto de valores, creencias y comportamientos que caracterizan a una organización.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Eficiencia</div>
+        <div class="glossary-def">Capacidad de lograr un resultado con el mínimo de recursos posibles.</div>
+      </div>
+      <div class="glossary-item">
+        <div class="glossary-term">Eficacia</div>
+        <div class="glossary-def">Capacidad de alcanzar el objetivo o resultado deseado, sin importar los recursos utilizados.</div>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE CONCEPTOS -->
+    <div class="section-header" style="margin-top:3rem;">
+      <div class="section-icon" style="background: linear-gradient(135deg,#43e97b,#38f9d7);">💡</div>
+      <h2>Conceptos Destacados</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="note-card c1">
+        <div class="card-tag tag-purple">Gerencia</div>
+        <h3>Niveles Gerenciales</h3>
+        <p>Alta dirección, mandos medios y nivel operativo. Cada nivel tiene responsabilidades y alcances distintos en la toma de decisiones.</p>
+        <div class="card-footer">Unidad 1 · Fundamentos</div>
+      </div>
+      <div class="note-card c3">
+        <div class="card-tag tag-blue">Estrategia</div>
+        <h3>Ventaja Competitiva</h3>
+        <p>Característica que permite a una empresa superar a sus competidores de manera sostenida. Puede ser en costo, diferenciación o enfoque.</p>
+        <div class="card-footer">Unidad 3 · Planeación</div>
+      </div>
+      <div class="note-card c4">
+        <div class="card-tag tag-green">Liderazgo</div>
+        <h3>Estilos de Liderazgo</h3>
+        <p>Autocrático, democrático, laissez-faire y transformacional. Cada estilo impacta diferente en la motivación y desempeño del equipo.</p>
+        <div class="card-footer">Unidad 4 · Cultura Org.</div>
+      </div>
+      <div class="note-card c2">
+        <div class="card-tag tag-pink">Política</div>
+        <h3>Misión y Visión</h3>
+        <p>La misión define el propósito actual de la empresa; la visión, hacia dónde quiere llegar. Son la base de toda política empresarial.</p>
+        <div class="card-footer">Unidad 2 · Política</div>
+      </div>
+      <div class="note-card c5">
+        <div class="card-tag tag-orange">Control</div>
+        <h3>Indicadores KPI</h3>
+        <p>Métricas clave que permiten medir el desempeño organizacional y verificar si se están cumpliendo los objetivos estratégicos.</p>
+        <div class="card-footer">Unidad 3 · Planeación</div>
+      </div>
+    </div>
+
+    <!-- TAREAS -->
+    <div id="tareas" class="section-header">
+      <div class="section-icon" style="background: linear-gradient(135deg,#fa709a,#fee140);">✅</div>
+      <h2>Tareas y Actividades</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="task-list" id="taskList">
+      <div class="task-item">
+        <div class="task-check done" onclick="toggleTask(this)"></div>
+        <div class="task-text done">Leer capítulo 1 — Fundamentos de Gerencia</div>
+        <div class="task-date">Entrega: completada</div>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div class="task-text">Elaborar análisis FODA de una empresa a elección</div>
+        <div class="task-date">Próxima clase</div>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div class="task-text">Resumen sobre políticas empresariales (1 página)</div>
+        <div class="task-date">Viernes</div>
+      </div>
+      <div class="task-item">
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div class="task-text">Exposición grupal: Liderazgo transformacional</div>
+        <div class="task-date">Semana 6</div>
+      </div>
+    </div>
+
+    <button class="btn-add" onclick="addTask()">＋ Agregar tarea</button>
+
+  </main>
+
+  <footer>
+    Política y Gerencia Empresarial · Apuntes personales · <span id="year"></span>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function toggleApunte(header) {
+      const body = header.nextElementSibling;
+      body.classList.toggle('open');
+      header.classList.toggle('open');
+    }
+
+    function toggleTask(check) {
+      check.classList.toggle('done');
+      const text = check.nextElementSibling;
+      text.classList.toggle('done');
+    }
+
+    function addTask() {
+      const text = prompt('¿Qué tarea quieres agregar?');
+      if (!text) return;
+      const date = prompt('¿Fecha de entrega? (opcional)') || '—';
+      const list = document.getElementById('taskList');
+      const item = document.createElement('div');
+      item.className = 'task-item';
+      item.innerHTML = `
+        <div class="task-check" onclick="toggleTask(this)"></div>
+        <div class="task-text">${text}</div>
+        <div class="task-date">${date}</div>
+      `;
+      list.appendChild(item);
+    }
+  </script>
 </body>
 </html>
