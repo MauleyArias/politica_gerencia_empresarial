@@ -32,7 +32,6 @@
       overflow-x: hidden;
     }
 
-    /* ── BACKGROUND BLOBS ── */
     body::before {
       content: '';
       position: fixed;
@@ -50,6 +49,43 @@
       pointer-events: none; z-index: 0;
     }
 
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: #1a1a2e;
+      border: 1px solid rgba(167,139,250,0.4);
+      color: var(--accent);
+      padding: 0.75rem 1.25rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── SYNC INDICATOR ── */
+    .sync-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #43e97b;
+      margin-right: 6px;
+      animation: pulse 2s infinite;
+    }
+    .sync-dot.syncing { background: #fee140; }
+    .sync-dot.error   { background: #f5576c; animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .sync-label {
+      font-size: 0.75rem; color: var(--muted);
+      display: flex; align-items: center;
+    }
+
     /* ── NAV ── */
     nav {
       position: sticky; top: 0; z-index: 100;
@@ -59,6 +95,7 @@
       backdrop-filter: blur(14px);
       border-bottom: 1px solid rgba(167,139,250,0.15);
     }
+    .nav-left { display: flex; align-items: center; gap: 1rem; }
     .nav-logo {
       font-family: 'Syne', sans-serif;
       font-weight: 800; font-size: 1.1rem;
@@ -111,9 +148,7 @@
       display: flex; justify-content: center; gap: 2.5rem;
       flex-wrap: wrap;
     }
-    .stat {
-      text-align: center;
-    }
+    .stat { text-align: center; }
     .stat-num {
       font-family: 'Syne', sans-serif;
       font-size: 1.8rem; font-weight: 800;
@@ -210,7 +245,7 @@
       font-size: 0.75rem; color: #6060a0;
     }
 
-    /* ── APUNTES / EDITOR AREA ── */
+    /* ── APUNTES ── */
     .apunte-block {
       background: var(--card2);
       border-radius: 16px;
@@ -236,6 +271,13 @@
       padding: 0.15rem 0.6rem; border-radius: 999px;
       background: rgba(167,139,250,0.2); color: var(--accent);
     }
+    .apunte-header-right {
+      display: flex; align-items: center; gap: 0.8rem;
+    }
+    .save-status {
+      font-size: 0.7rem; color: #6060a0;
+      font-style: italic;
+    }
     .chevron {
       color: var(--muted); font-size: 0.9rem;
       transition: transform 0.3s;
@@ -249,7 +291,7 @@
 
     .apunte-body textarea {
       width: 100%;
-      min-height: 120px;
+      min-height: 150px;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 10px;
@@ -300,7 +342,8 @@
       background: var(--card);
       border-radius: 12px; padding: 1rem 1.3rem;
       border: 1px solid rgba(255,255,255,0.06);
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, opacity 0.2s;
+      position: relative;
     }
     .task-item:hover { border-color: rgba(67,233,123,0.25); }
     .task-check {
@@ -316,7 +359,15 @@
     .task-check.done::after { content: '✓'; font-size: 0.75rem; color: #0f0f1a; font-weight: 700; }
     .task-text { font-size: 0.9rem; flex: 1; }
     .task-text.done { text-decoration: line-through; color: var(--muted); }
-    .task-date { font-size: 0.75rem; color: #50507a; }
+    .task-date { font-size: 0.75rem; color: #50507a; white-space: nowrap; }
+    .task-delete {
+      background: none; border: none; cursor: pointer;
+      color: #40406a; font-size: 1rem;
+      padding: 0.2rem 0.4rem; border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      line-height: 1;
+    }
+    .task-delete:hover { color: #f5576c; background: rgba(245,87,108,0.1); }
 
     /* ── ADD BUTTON ── */
     .btn-add {
@@ -365,6 +416,76 @@
       color: var(--accent);
     }
 
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--card2);
+      border-radius: 20px;
+      border: 1px solid rgba(167,139,250,0.2);
+      padding: 2rem;
+      width: min(460px, 90vw);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+    }
+    .modal h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem; font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+    .modal input, .modal textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 0.8rem;
+    }
+    .modal input:focus, .modal textarea:focus {
+      border-color: rgba(167,139,250,0.45);
+    }
+    .modal input::placeholder, .modal textarea::placeholder { color: #50507a; }
+    .modal-actions { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 0.4rem; }
+    .btn-cancel {
+      padding: 0.6rem 1.2rem; border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted); font-size: 0.85rem;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: rgba(255,255,255,0.1); }
+    .btn-confirm {
+      padding: 0.6rem 1.4rem; border-radius: 999px;
+      background: var(--grad1);
+      border: none;
+      color: #fff; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; font-family: 'DM Sans', sans-serif;
+      transition: opacity 0.2s;
+    }
+    .btn-confirm:hover { opacity: 0.85; }
+
+    /* ── LOADING STATE ── */
+    .loading-shimmer {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+      height: 1em;
+      margin: 0.4rem 0;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
     /* ── FOOTER ── */
     footer {
       position: relative; z-index: 1;
@@ -388,9 +509,31 @@
 </head>
 <body>
 
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- TASK MODAL -->
+  <div class="modal-overlay" id="taskModal">
+    <div class="modal">
+      <h3>➕ Nueva Tarea</h3>
+      <input type="text" id="taskInput" placeholder="Descripción de la tarea..." />
+      <input type="text" id="taskDateInput" placeholder="Fecha de entrega (ej: Viernes, Semana 6)" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeTaskModal()">Cancelar</button>
+        <button class="btn-confirm" onclick="confirmAddTask()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- NAV -->
   <nav>
-    <div class="nav-logo">📘 P&GE</div>
+    <div class="nav-left">
+      <div class="nav-logo">📘 P&GE</div>
+      <div class="sync-label">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Conectando...</span>
+      </div>
+    </div>
     <ul class="nav-links">
       <li><a href="#apuntes">Apuntes</a></li>
       <li><a href="#resumenes">Resúmenes</a></li>
@@ -406,8 +549,8 @@
     <p>Tu espacio organizado para apuntes, resúmenes, glosario y tareas de la materia.</p>
     <div class="hero-stats">
       <div class="stat"><div class="stat-num">4</div><div class="stat-label">Unidades</div></div>
-      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Apuntes</div></div>
-      <div class="stat"><div class="stat-num">📌</div><div class="stat-label">Tareas</div></div>
+      <div class="stat"><div class="stat-num" id="apuntesCount">—</div><div class="stat-label">Apuntes guardados</div></div>
+      <div class="stat"><div class="stat-num" id="tareasCount">—</div><div class="stat-label">Tareas</div></div>
     </div>
   </header>
 
@@ -423,40 +566,52 @@
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
         <div class="apunte-title"><span class="unit-badge">Unidad 1</span> Fundamentos de la Gerencia Empresarial</div>
-        <span class="chevron">▼</span>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-u1"></span>
+          <span class="chevron">▼</span>
+        </div>
       </div>
       <div class="apunte-body open">
-        <textarea placeholder="Escribe tus apuntes aquí... conceptos, definiciones, ideas clave de la unidad."></textarea>
+        <textarea id="apunte-u1" placeholder="Escribe tus apuntes aquí... conceptos, definiciones, ideas clave de la unidad." data-unit="u1"></textarea>
       </div>
     </div>
 
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
         <div class="apunte-title"><span class="unit-badge">Unidad 2</span> Política Empresarial y Toma de Decisiones</div>
-        <span class="chevron">▼</span>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-u2"></span>
+          <span class="chevron">▼</span>
+        </div>
       </div>
       <div class="apunte-body">
-        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+        <textarea id="apunte-u2" placeholder="Escribe tus apuntes aquí..." data-unit="u2"></textarea>
       </div>
     </div>
 
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
         <div class="apunte-title"><span class="unit-badge">Unidad 3</span> Planeación Estratégica</div>
-        <span class="chevron">▼</span>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-u3"></span>
+          <span class="chevron">▼</span>
+        </div>
       </div>
       <div class="apunte-body">
-        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+        <textarea id="apunte-u3" placeholder="Escribe tus apuntes aquí..." data-unit="u3"></textarea>
       </div>
     </div>
 
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
         <div class="apunte-title"><span class="unit-badge">Unidad 4</span> Liderazgo y Cultura Organizacional</div>
-        <span class="chevron">▼</span>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-u4"></span>
+          <span class="chevron">▼</span>
+        </div>
       </div>
       <div class="apunte-body">
-        <textarea placeholder="Escribe tus apuntes aquí..."></textarea>
+        <textarea id="apunte-u4" placeholder="Escribe tus apuntes aquí..." data-unit="u4"></textarea>
       </div>
     </div>
 
@@ -508,41 +663,17 @@
     </div>
 
     <div class="glossary-grid">
-      <div class="glossary-item">
-        <div class="glossary-term">Gerencia</div>
-        <div class="glossary-def">Proceso de planear, organizar, dirigir y controlar los recursos de una organización para lograr sus objetivos.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Política Empresarial</div>
-        <div class="glossary-def">Conjunto de directrices que guían las decisiones y acciones dentro de una empresa.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Estrategia</div>
-        <div class="glossary-def">Plan de acción a largo plazo diseñado para alcanzar los objetivos organizacionales.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">FODA</div>
-        <div class="glossary-def">Herramienta de análisis: Fortalezas, Oportunidades, Debilidades y Amenazas de una organización.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Liderazgo</div>
-        <div class="glossary-def">Capacidad de influir en otras personas para lograr objetivos comunes de forma voluntaria.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Cultura Organizacional</div>
-        <div class="glossary-def">Conjunto de valores, creencias y comportamientos que caracterizan a una organización.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Eficiencia</div>
-        <div class="glossary-def">Capacidad de lograr un resultado con el mínimo de recursos posibles.</div>
-      </div>
-      <div class="glossary-item">
-        <div class="glossary-term">Eficacia</div>
-        <div class="glossary-def">Capacidad de alcanzar el objetivo o resultado deseado, sin importar los recursos utilizados.</div>
-      </div>
+      <div class="glossary-item"><div class="glossary-term">Gerencia</div><div class="glossary-def">Proceso de planear, organizar, dirigir y controlar los recursos de una organización para lograr sus objetivos.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Política Empresarial</div><div class="glossary-def">Conjunto de directrices que guían las decisiones y acciones dentro de una empresa.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Estrategia</div><div class="glossary-def">Plan de acción a largo plazo diseñado para alcanzar los objetivos organizacionales.</div></div>
+      <div class="glossary-item"><div class="glossary-term">FODA</div><div class="glossary-def">Herramienta de análisis: Fortalezas, Oportunidades, Debilidades y Amenazas de una organización.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Liderazgo</div><div class="glossary-def">Capacidad de influir en otras personas para lograr objetivos comunes de forma voluntaria.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Cultura Organizacional</div><div class="glossary-def">Conjunto de valores, creencias y comportamientos que caracterizan a una organización.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Eficiencia</div><div class="glossary-def">Capacidad de lograr un resultado con el mínimo de recursos posibles.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Eficacia</div><div class="glossary-def">Capacidad de alcanzar el objetivo o resultado deseado, sin importar los recursos utilizados.</div></div>
     </div>
 
-    <!-- TARJETAS DE CONCEPTOS -->
+    <!-- CONCEPTOS DESTACADOS -->
     <div class="section-header" style="margin-top:3rem;">
       <div class="section-icon" style="background: linear-gradient(135deg,#43e97b,#38f9d7);">💡</div>
       <h2>Conceptos Destacados</h2>
@@ -590,65 +721,237 @@
     </div>
 
     <div class="task-list" id="taskList">
-      <div class="task-item">
-        <div class="task-check done" onclick="toggleTask(this)"></div>
-        <div class="task-text done">Leer capítulo 1 — Fundamentos de Gerencia</div>
-        <div class="task-date">Entrega: completada</div>
-      </div>
-      <div class="task-item">
-        <div class="task-check" onclick="toggleTask(this)"></div>
-        <div class="task-text">Elaborar análisis FODA de una empresa a elección</div>
-        <div class="task-date">Próxima clase</div>
-      </div>
-      <div class="task-item">
-        <div class="task-check" onclick="toggleTask(this)"></div>
-        <div class="task-text">Resumen sobre políticas empresariales (1 página)</div>
-        <div class="task-date">Viernes</div>
-      </div>
-      <div class="task-item">
-        <div class="task-check" onclick="toggleTask(this)"></div>
-        <div class="task-text">Exposición grupal: Liderazgo transformacional</div>
-        <div class="task-date">Semana 6</div>
+      <div style="padding:1rem; color:var(--muted); font-size:0.88rem; text-align:center;">
+        <div class="loading-shimmer" style="width:60%;margin:0 auto 0.5rem;"></div>
+        <div class="loading-shimmer" style="width:40%;margin:0 auto;"></div>
       </div>
     </div>
 
-    <button class="btn-add" onclick="addTask()">＋ Agregar tarea</button>
+    <button class="btn-add" onclick="openTaskModal()">＋ Agregar tarea</button>
 
   </main>
 
   <footer>
     Política y Gerencia Empresarial · Apuntes personales · <span id="year"></span>
+    · <span style="color:rgba(167,139,250,0.4)">Firebase Sync</span>
   </footer>
 
-  <script>
+  <!-- ══════════════════════════════════════════
+       FIREBASE SDK (v10 modular via CDN)
+  ══════════════════════════════════════════ -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, onSnapshot,
+      collection, addDoc, updateDoc, deleteDoc, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ══════════════════════════════════════
+    // 🔧 PEGA AQUÍ TU firebaseConfig
+    // ══════════════════════════════════════
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBi01iYPslB3XXy86GCPWbNla_P8jlwqv0",
+  authDomain: "politica-gerencia-empresarial.firebaseapp.com",
+  projectId: "politica-gerencia-empresarial",
+  storageBucket: "politica-gerencia-empresarial.firebasestorage.app",
+  messagingSenderId: "982350752121",
+  appId: "1:982350752121:web:b8d8a84632a70195f3e7a8",
+  measurementId: "G-62T3P7Q702"
+};
+    // ══════════════════════════════════════
+
+    // ── INIT ──
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app);
+
+    // ── HELPERS ──
+    const syncDot  = document.getElementById('syncDot');
+    const syncText = document.getElementById('syncText');
+
+    function setSyncState(state) {
+      syncDot.className = 'sync-dot' + (state === 'syncing' ? ' syncing' : state === 'error' ? ' error' : '');
+      syncText.textContent = state === 'ok' ? 'Sincronizado' : state === 'syncing' ? 'Guardando...' : 'Sin conexión';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
     document.getElementById('year').textContent = new Date().getFullYear();
 
+    // ══════════════════════════════════════
+    // APUNTES — guardar con debounce
+    // ══════════════════════════════════════
+    const UNITS = ['u1','u2','u3','u4'];
+    const debounceTimers = {};
+
+    async function loadApuntes() {
+      let count = 0;
+      for (const unit of UNITS) {
+        const ref = doc(db, 'apuntes', unit);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const textarea = document.getElementById('apunte-' + unit);
+          if (textarea) {
+            textarea.value = snap.data().texto || '';
+            if (snap.data().texto) count++;
+          }
+        }
+      }
+      document.getElementById('apuntesCount').textContent = count;
+      setSyncState('ok');
+    }
+
+    async function saveApunte(unit) {
+      const textarea = document.getElementById('apunte-' + unit);
+      if (!textarea) return;
+      const status = document.getElementById('status-' + unit);
+      setSyncState('syncing');
+      if (status) status.textContent = 'Guardando...';
+      try {
+        await setDoc(doc(db, 'apuntes', unit), {
+          texto: textarea.value,
+          updatedAt: new Date().toISOString()
+        });
+        if (status) status.textContent = 'Guardado ✓';
+        setSyncState('ok');
+        setTimeout(() => { if (status) status.textContent = ''; }, 2000);
+      } catch(e) {
+        if (status) status.textContent = 'Error al guardar';
+        setSyncState('error');
+      }
+    }
+
+    UNITS.forEach(unit => {
+      const ta = document.getElementById('apunte-' + unit);
+      if (!ta) return;
+      ta.addEventListener('input', () => {
+        clearTimeout(debounceTimers[unit]);
+        const status = document.getElementById('status-' + unit);
+        if (status) status.textContent = 'Sin guardar...';
+        debounceTimers[unit] = setTimeout(() => saveApunte(unit), 1200);
+      });
+    });
+
+    // ══════════════════════════════════════
+    // TAREAS — en tiempo real con onSnapshot
+    // ══════════════════════════════════════
+    function renderTasks(tasks) {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      if (tasks.length === 0) {
+        list.innerHTML = '<div style="padding:1rem;color:var(--muted);font-size:0.88rem;text-align:center;">No hay tareas aún. ¡Agrega una! 🎯</div>';
+        document.getElementById('tareasCount').textContent = '0';
+        return;
+      }
+      document.getElementById('tareasCount').textContent = tasks.length;
+
+      tasks.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'task-item';
+        item.innerHTML = `
+          <div class="task-check ${t.done ? 'done' : ''}" data-id="${t.id}"></div>
+          <div class="task-text ${t.done ? 'done' : ''}">${escapeHtml(t.texto)}</div>
+          <div class="task-date">${escapeHtml(t.fecha || '—')}</div>
+          <button class="task-delete" data-id="${t.id}" title="Eliminar">✕</button>
+        `;
+        // Toggle done
+        item.querySelector('.task-check').addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          const ref = doc(db, 'tareas', id);
+          await updateDoc(ref, { done: !t.done });
+        });
+        // Delete
+        item.querySelector('.task-delete').addEventListener('click', async (e) => {
+          const id = e.currentTarget.dataset.id;
+          if (confirm('¿Eliminar esta tarea?')) {
+            await deleteDoc(doc(db, 'tareas', id));
+            showToast('Tarea eliminada');
+          }
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // Escuchar tareas en tiempo real
+    const tareasQuery = query(collection(db, 'tareas'), orderBy('createdAt', 'asc'));
+    onSnapshot(tareasQuery, (snapshot) => {
+      const tasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderTasks(tasks);
+      setSyncState('ok');
+    }, (err) => {
+      console.error(err);
+      setSyncState('error');
+    });
+
+    // ══════════════════════════════════════
+    // ADD TASK
+    // ══════════════════════════════════════
+    window.confirmAddTask = async function() {
+      const texto = document.getElementById('taskInput').value.trim();
+      const fecha = document.getElementById('taskDateInput').value.trim();
+      if (!texto) return;
+      setSyncState('syncing');
+      await addDoc(collection(db, 'tareas'), {
+        texto,
+        fecha: fecha || '—',
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+      setSyncState('ok');
+      showToast('✅ Tarea agregada');
+      closeTaskModal();
+    };
+
+    // ── LOAD ──
+    setSyncState('syncing');
+    loadApuntes().catch(() => setSyncState('error'));
+
+  </script>
+
+  <script>
+    // ── NON-MODULE HELPERS ──
     function toggleApunte(header) {
       const body = header.nextElementSibling;
       body.classList.toggle('open');
       header.classList.toggle('open');
     }
 
-    function toggleTask(check) {
-      check.classList.toggle('done');
-      const text = check.nextElementSibling;
-      text.classList.toggle('done');
+    function openTaskModal() {
+      document.getElementById('taskInput').value = '';
+      document.getElementById('taskDateInput').value = '';
+      document.getElementById('taskModal').classList.add('open');
+      setTimeout(() => document.getElementById('taskInput').focus(), 50);
     }
 
-    function addTask() {
-      const text = prompt('¿Qué tarea quieres agregar?');
-      if (!text) return;
-      const date = prompt('¿Fecha de entrega? (opcional)') || '—';
-      const list = document.getElementById('taskList');
-      const item = document.createElement('div');
-      item.className = 'task-item';
-      item.innerHTML = `
-        <div class="task-check" onclick="toggleTask(this)"></div>
-        <div class="task-text">${text}</div>
-        <div class="task-date">${date}</div>
-      `;
-      list.appendChild(item);
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.remove('open');
     }
+
+    // Cerrar modal con Escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeTaskModal();
+    });
+    // Cerrar modal al hacer click fuera
+    document.getElementById('taskModal').addEventListener('click', function(e) {
+      if (e.target === this) closeTaskModal();
+    });
+    // Enter en el modal confirma
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && document.getElementById('taskModal').classList.contains('open')) {
+        if (document.activeElement !== document.getElementById('taskDateInput')) return;
+        confirmAddTask();
+      }
+    });
   </script>
+
 </body>
 </html>
