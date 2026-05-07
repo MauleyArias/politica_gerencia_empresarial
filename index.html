@@ -245,7 +245,7 @@
       font-size: 0.75rem; color: #6060a0;
     }
 
-    /* ── APUNTES ── */
+    /* ── APUNTES / HITOS ── */
     .apunte-block {
       background: var(--card2);
       border-radius: 16px;
@@ -289,25 +289,75 @@
     .apunte-body.open { display: block; }
     .apunte-header.open .chevron { transform: rotate(180deg); }
 
-    .apunte-body textarea {
+    /* ── TEMAS DENTRO DE HITO ── */
+    .temas-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .tema-block {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .tema-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .tema-title-input {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
       width: 100%;
-      min-height: 150px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
+      outline: none;
+      cursor: text;
+    }
+    .tema-title-input::placeholder { color: #50507a; font-weight: 400; }
+
+    .tema-delete {
+      background: none; border: none; cursor: pointer;
+      color: #40406a; font-size: 0.85rem;
+      padding: 0.2rem 0.5rem; border-radius: 6px;
+      transition: color 0.2s, background 0.2s;
+      flex-shrink: 0; margin-left: 0.5rem;
+    }
+    .tema-delete:hover { color: #f5576c; background: rgba(245,87,108,0.1); }
+
+    .tema-body textarea {
+      width: 100%;
+      min-height: 120px;
+      background: transparent;
+      border: none;
       color: var(--text);
       font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.7;
       padding: 0.9rem 1rem;
       resize: vertical;
       outline: none;
-      transition: border-color 0.2s;
     }
-    .apunte-body textarea:focus {
-      border-color: rgba(167,139,250,0.45);
+    .tema-body textarea::placeholder { color: #50507a; }
+
+    .btn-add-tema {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      margin-top: 0.8rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      background: rgba(79,172,254,0.1);
+      border: 1px solid rgba(79,172,254,0.2);
+      color: #93c5fd; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; transition: background 0.2s;
+      font-family: 'DM Sans', sans-serif;
     }
-    .apunte-body textarea::placeholder { color: #50507a; }
+    .btn-add-tema:hover { background: rgba(79,172,254,0.2); }
 
     /* ── GLOSARIO ── */
     .glossary-grid {
@@ -517,7 +567,7 @@
     <div class="modal">
       <h3>➕ Nueva Tarea</h3>
       <input type="text" id="taskInput" placeholder="Descripción de la tarea..." />
-      <input type="text" id="taskDateInput" placeholder="Fecha de entrega (ej: Viernes, Semana 6)" />
+      <input type="text" id="taskDateInput" placeholder="Fecha de entrega (ej: Viernes, Hito 3)" />
       <div class="modal-actions">
         <button class="btn-cancel" onclick="closeTaskModal()">Cancelar</button>
         <button class="btn-confirm" onclick="confirmAddTask()">Agregar</button>
@@ -548,7 +598,7 @@
     <h1>Política y<br/><span>Gerencia Empresarial</span></h1>
     <p>Tu espacio organizado para apuntes, resúmenes, glosario y tareas de la materia.</p>
     <div class="hero-stats">
-      <div class="stat"><div class="stat-num">4</div><div class="stat-label">Unidades</div></div>
+      <div class="stat"><div class="stat-num">4</div><div class="stat-label">Hitos</div></div>
       <div class="stat"><div class="stat-num" id="apuntesCount">—</div><div class="stat-label">Apuntes guardados</div></div>
       <div class="stat"><div class="stat-num" id="tareasCount">—</div><div class="stat-label">Tareas</div></div>
     </div>
@@ -556,62 +606,70 @@
 
   <main>
 
-    <!-- APUNTES POR UNIDAD -->
+    <!-- APUNTES POR HITO -->
     <div id="apuntes" class="section-header">
       <div class="section-icon" style="background: linear-gradient(135deg,#667eea,#764ba2);">📝</div>
-      <h2>Apuntes por Unidad</h2>
+      <h2>Apuntes por Hito</h2>
       <div class="section-line"></div>
     </div>
 
+    <!-- HITO 2 -->
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
-        <div class="apunte-title"><span class="unit-badge">Unidad 1</span> Fundamentos de la Gerencia Empresarial</div>
+        <div class="apunte-title"><span class="unit-badge">Hito 2</span> <span id="title-h2">Temas del Hito 2</span></div>
         <div class="apunte-header-right">
-          <span class="save-status" id="status-u1"></span>
+          <span class="save-status" id="status-h2"></span>
           <span class="chevron">▼</span>
         </div>
       </div>
       <div class="apunte-body open">
-        <textarea id="apunte-u1" placeholder="Escribe tus apuntes aquí... conceptos, definiciones, ideas clave de la unidad." data-unit="u1"></textarea>
+        <div class="temas-container" id="temas-h2"></div>
+        <button class="btn-add-tema" onclick="addTema('h2')">＋ Agregar tema</button>
       </div>
     </div>
 
+    <!-- HITO 3 -->
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
-        <div class="apunte-title"><span class="unit-badge">Unidad 2</span> Política Empresarial y Toma de Decisiones</div>
+        <div class="apunte-title"><span class="unit-badge">Hito 3</span> <span id="title-h3">Temas del Hito 3</span></div>
         <div class="apunte-header-right">
-          <span class="save-status" id="status-u2"></span>
+          <span class="save-status" id="status-h3"></span>
           <span class="chevron">▼</span>
         </div>
       </div>
       <div class="apunte-body">
-        <textarea id="apunte-u2" placeholder="Escribe tus apuntes aquí..." data-unit="u2"></textarea>
+        <div class="temas-container" id="temas-h3"></div>
+        <button class="btn-add-tema" onclick="addTema('h3')">＋ Agregar tema</button>
       </div>
     </div>
 
+    <!-- HITO 4 -->
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
-        <div class="apunte-title"><span class="unit-badge">Unidad 3</span> Planeación Estratégica</div>
+        <div class="apunte-title"><span class="unit-badge">Hito 4</span> <span id="title-h4">Temas del Hito 4</span></div>
         <div class="apunte-header-right">
-          <span class="save-status" id="status-u3"></span>
+          <span class="save-status" id="status-h4"></span>
           <span class="chevron">▼</span>
         </div>
       </div>
       <div class="apunte-body">
-        <textarea id="apunte-u3" placeholder="Escribe tus apuntes aquí..." data-unit="u3"></textarea>
+        <div class="temas-container" id="temas-h4"></div>
+        <button class="btn-add-tema" onclick="addTema('h4')">＋ Agregar tema</button>
       </div>
     </div>
 
+    <!-- HITO 5 -->
     <div class="apunte-block">
       <div class="apunte-header" onclick="toggleApunte(this)">
-        <div class="apunte-title"><span class="unit-badge">Unidad 4</span> Liderazgo y Cultura Organizacional</div>
+        <div class="apunte-title"><span class="unit-badge">Hito 5</span> <span id="title-h5">Temas del Hito 5</span></div>
         <div class="apunte-header-right">
-          <span class="save-status" id="status-u4"></span>
+          <span class="save-status" id="status-h5"></span>
           <span class="chevron">▼</span>
         </div>
       </div>
       <div class="apunte-body">
-        <textarea id="apunte-u4" placeholder="Escribe tus apuntes aquí..." data-unit="u4"></textarea>
+        <div class="temas-container" id="temas-h5"></div>
+        <button class="btn-add-tema" onclick="addTema('h5')">＋ Agregar tema</button>
       </div>
     </div>
 
@@ -622,36 +680,59 @@
       <div class="section-line"></div>
     </div>
 
-    <div class="cards-grid">
-      <div class="resumen-card">
-        <div class="card-tag tag-purple">Unidad 1</div>
-        <h3>Gerencia — Ideas Clave</h3>
-        <ul>
-          <li>La gerencia coordina recursos para alcanzar objetivos.</li>
-          <li>Funciones: planear, organizar, dirigir y controlar.</li>
-          <li>El gerente toma decisiones bajo incertidumbre.</li>
-          <li>Eficiencia vs. eficacia: hacer bien vs. hacer lo correcto.</li>
-        </ul>
+    <!-- RESUMEN HITO 2 -->
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge" style="background:rgba(102,126,234,0.2);color:#a5b4fc;">Hito 2</span> Resumen del Hito 2</div>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-r2"></span>
+          <span class="chevron">▼</span>
+        </div>
       </div>
-      <div class="resumen-card">
-        <div class="card-tag tag-blue">Unidad 2</div>
-        <h3>Política Empresarial — Ideas Clave</h3>
-        <ul>
-          <li>Las políticas son guías de acción para la empresa.</li>
-          <li>Deben estar alineadas con la misión y visión.</li>
-          <li>Tipos: operativas, funcionales y estratégicas.</li>
-          <li>Ayudan a reducir conflictos y alinear decisiones.</li>
-        </ul>
+      <div class="apunte-body open">
+        <textarea id="resumen-r2" placeholder="Escribe aquí tu resumen del Hito 2... ideas clave, conceptos importantes, conclusiones." data-resumen="r2" style="width:100%;min-height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;line-height:1.7;padding:0.9rem 1rem;resize:vertical;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(167,139,250,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"></textarea>
       </div>
-      <div class="resumen-card">
-        <div class="card-tag tag-green">Unidad 3</div>
-        <h3>Planeación Estratégica — Ideas Clave</h3>
-        <ul>
-          <li>Análisis FODA: base para la estrategia.</li>
-          <li>Largo plazo: define el rumbo de la organización.</li>
-          <li>Involucra a todos los niveles jerárquicos.</li>
-          <li>Las estrategias deben ser medibles y alcanzables.</li>
-        </ul>
+    </div>
+
+    <!-- RESUMEN HITO 3 -->
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge" style="background:rgba(79,172,254,0.2);color:#93c5fd;">Hito 3</span> Resumen del Hito 3</div>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-r3"></span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="apunte-body">
+        <textarea id="resumen-r3" placeholder="Escribe aquí tu resumen del Hito 3..." data-resumen="r3" style="width:100%;min-height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;line-height:1.7;padding:0.9rem 1rem;resize:vertical;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(167,139,250,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"></textarea>
+      </div>
+    </div>
+
+    <!-- RESUMEN HITO 4 -->
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge" style="background:rgba(67,233,123,0.2);color:#6ee7b7;">Hito 4</span> Resumen del Hito 4</div>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-r4"></span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="apunte-body">
+        <textarea id="resumen-r4" placeholder="Escribe aquí tu resumen del Hito 4..." data-resumen="r4" style="width:100%;min-height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;line-height:1.7;padding:0.9rem 1rem;resize:vertical;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(167,139,250,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"></textarea>
+      </div>
+    </div>
+
+    <!-- RESUMEN HITO 5 -->
+    <div class="apunte-block">
+      <div class="apunte-header" onclick="toggleApunte(this)">
+        <div class="apunte-title"><span class="unit-badge" style="background:rgba(250,112,154,0.2);color:#fca5a5;">Hito 5</span> Resumen del Hito 5</div>
+        <div class="apunte-header-right">
+          <span class="save-status" id="status-r5"></span>
+          <span class="chevron">▼</span>
+        </div>
+      </div>
+      <div class="apunte-body">
+        <textarea id="resumen-r5" placeholder="Escribe aquí tu resumen del Hito 5..." data-resumen="r5" style="width:100%;min-height:160px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;line-height:1.7;padding:0.9rem 1rem;resize:vertical;outline:none;transition:border-color 0.2s;" onfocus="this.style.borderColor='rgba(167,139,250,0.45)'" onblur="this.style.borderColor='rgba(255,255,255,0.08)'"></textarea>
       </div>
     </div>
 
@@ -685,31 +766,31 @@
         <div class="card-tag tag-purple">Gerencia</div>
         <h3>Niveles Gerenciales</h3>
         <p>Alta dirección, mandos medios y nivel operativo. Cada nivel tiene responsabilidades y alcances distintos en la toma de decisiones.</p>
-        <div class="card-footer">Unidad 1 · Fundamentos</div>
+        <div class="card-footer">Hito 2 · Fundamentos</div>
       </div>
       <div class="note-card c3">
         <div class="card-tag tag-blue">Estrategia</div>
         <h3>Ventaja Competitiva</h3>
         <p>Característica que permite a una empresa superar a sus competidores de manera sostenida. Puede ser en costo, diferenciación o enfoque.</p>
-        <div class="card-footer">Unidad 3 · Planeación</div>
+        <div class="card-footer">Hito 4 · Planeación</div>
       </div>
       <div class="note-card c4">
         <div class="card-tag tag-green">Liderazgo</div>
         <h3>Estilos de Liderazgo</h3>
         <p>Autocrático, democrático, laissez-faire y transformacional. Cada estilo impacta diferente en la motivación y desempeño del equipo.</p>
-        <div class="card-footer">Unidad 4 · Cultura Org.</div>
+        <div class="card-footer">Hito 5 · Cultura Org.</div>
       </div>
       <div class="note-card c2">
         <div class="card-tag tag-pink">Política</div>
         <h3>Misión y Visión</h3>
         <p>La misión define el propósito actual de la empresa; la visión, hacia dónde quiere llegar. Son la base de toda política empresarial.</p>
-        <div class="card-footer">Unidad 2 · Política</div>
+        <div class="card-footer">Hito 3 · Política</div>
       </div>
       <div class="note-card c5">
         <div class="card-tag tag-orange">Control</div>
         <h3>Indicadores KPI</h3>
         <p>Métricas clave que permiten medir el desempeño organizacional y verificar si se están cumpliendo los objetivos estratégicos.</p>
-        <div class="card-footer">Unidad 3 · Planeación</div>
+        <div class="card-footer">Hito 4 · Planeación</div>
       </div>
     </div>
 
@@ -746,22 +827,16 @@
       collection, addDoc, updateDoc, deleteDoc, query, orderBy
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // ══════════════════════════════════════
-    // 🔧 PEGA AQUÍ TU firebaseConfig
-    // ══════════════════════════════════════
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBi01iYPslB3XXy86GCPWbNla_P8jlwqv0",
-  authDomain: "politica-gerencia-empresarial.firebaseapp.com",
-  projectId: "politica-gerencia-empresarial",
-  storageBucket: "politica-gerencia-empresarial.firebasestorage.app",
-  messagingSenderId: "982350752121",
-  appId: "1:982350752121:web:b8d8a84632a70195f3e7a8",
-  measurementId: "G-62T3P7Q702"
-};
-    // ══════════════════════════════════════
+    const firebaseConfig = {
+      apiKey: "AIzaSyBi01iYPslB3XXy86GCPWbNla_P8jlwqv0",
+      authDomain: "politica-gerencia-empresarial.firebaseapp.com",
+      projectId: "politica-gerencia-empresarial",
+      storageBucket: "politica-gerencia-empresarial.firebasestorage.app",
+      messagingSenderId: "982350752121",
+      appId: "1:982350752121:web:b8d8a84632a70195f3e7a8",
+      measurementId: "G-62T3P7Q702"
+    };
 
-    // ── INIT ──
     const app = initializeApp(firebaseConfig);
     const db  = getFirestore(app);
 
@@ -784,37 +859,22 @@ const firebaseConfig = {
     document.getElementById('year').textContent = new Date().getFullYear();
 
     // ══════════════════════════════════════
-    // APUNTES — guardar con debounce
+    // HITOS — estructura: hito -> array de temas [{titulo, texto}]
     // ══════════════════════════════════════
-    const UNITS = ['u1','u2','u3','u4'];
+    const HITOS = ['h2','h3','h4','h5'];
     const debounceTimers = {};
 
-    async function loadApuntes() {
-      let count = 0;
-      for (const unit of UNITS) {
-        const ref = doc(db, 'apuntes', unit);
-        const snap = await getDoc(ref);
-        if (snap.exists()) {
-          const textarea = document.getElementById('apunte-' + unit);
-          if (textarea) {
-            textarea.value = snap.data().texto || '';
-            if (snap.data().texto) count++;
-          }
-        }
-      }
-      document.getElementById('apuntesCount').textContent = count;
-      setSyncState('ok');
-    }
+    // Estado local de cada hito
+    const hitoData = { h2: [], h3: [], h4: [], h5: [] };
 
-    async function saveApunte(unit) {
-      const textarea = document.getElementById('apunte-' + unit);
-      if (!textarea) return;
-      const status = document.getElementById('status-' + unit);
+    // ── Guardar hito completo ──
+    async function saveHito(hito) {
+      const status = document.getElementById('status-' + hito);
       setSyncState('syncing');
       if (status) status.textContent = 'Guardando...';
       try {
-        await setDoc(doc(db, 'apuntes', unit), {
-          texto: textarea.value,
+        await setDoc(doc(db, 'hitos', hito), {
+          temas: hitoData[hito],
           updatedAt: new Date().toISOString()
         });
         if (status) status.textContent = 'Guardado ✓';
@@ -826,16 +886,86 @@ const firebaseConfig = {
       }
     }
 
-    UNITS.forEach(unit => {
-      const ta = document.getElementById('apunte-' + unit);
-      if (!ta) return;
-      ta.addEventListener('input', () => {
-        clearTimeout(debounceTimers[unit]);
-        const status = document.getElementById('status-' + unit);
-        if (status) status.textContent = 'Sin guardar...';
-        debounceTimers[unit] = setTimeout(() => saveApunte(unit), 1200);
+    function debounceHito(hito) {
+      clearTimeout(debounceTimers[hito]);
+      const status = document.getElementById('status-' + hito);
+      if (status) status.textContent = 'Sin guardar...';
+      debounceTimers[hito] = setTimeout(() => saveHito(hito), 1200);
+    }
+
+    // ── Renderizar temas de un hito ──
+    function renderTemas(hito) {
+      const container = document.getElementById('temas-' + hito);
+      if (!container) return;
+      container.innerHTML = '';
+
+      hitoData[hito].forEach((tema, idx) => {
+        const block = document.createElement('div');
+        block.className = 'tema-block';
+        block.innerHTML = `
+          <div class="tema-header">
+            <input class="tema-title-input" type="text"
+              placeholder="Nombre del tema (ej: Planeación Estratégica)"
+              value="${escapeHtml(tema.titulo || '')}"
+              data-hito="${hito}" data-idx="${idx}" data-field="titulo" />
+            <button class="tema-delete" data-hito="${hito}" data-idx="${idx}" title="Eliminar tema">✕</button>
+          </div>
+          <div class="tema-body">
+            <textarea placeholder="Escribe tus apuntes de este tema aquí..."
+              data-hito="${hito}" data-idx="${idx}" data-field="texto">${escapeHtml(tema.texto || '')}</textarea>
+          </div>
+        `;
+
+        // Eventos
+        block.querySelector('.tema-title-input').addEventListener('input', (e) => {
+          hitoData[hito][idx].titulo = e.target.value;
+          debounceHito(hito);
+        });
+        block.querySelector('textarea').addEventListener('input', (e) => {
+          hitoData[hito][idx].texto = e.target.value;
+          debounceHito(hito);
+        });
+        block.querySelector('.tema-delete').addEventListener('click', () => {
+          if (confirm('¿Eliminar este tema?')) {
+            hitoData[hito].splice(idx, 1);
+            renderTemas(hito);
+            saveHito(hito);
+            showToast('Tema eliminado');
+          }
+        });
+
+        container.appendChild(block);
       });
-    });
+    }
+
+    // ── Añadir tema ──
+    window.addTema = function(hito) {
+      hitoData[hito].push({ titulo: '', texto: '' });
+      renderTemas(hito);
+      // Enfocar el nuevo input de título
+      const container = document.getElementById('temas-' + hito);
+      const inputs = container.querySelectorAll('.tema-title-input');
+      if (inputs.length > 0) inputs[inputs.length - 1].focus();
+      debounceHito(hito);
+    };
+
+    // ── Cargar hitos desde Firebase ──
+    async function loadHitos() {
+      let count = 0;
+      for (const hito of HITOS) {
+        const ref = doc(db, 'hitos', hito);
+        const snap = await getDoc(ref);
+        if (snap.exists() && snap.data().temas) {
+          hitoData[hito] = snap.data().temas;
+          if (hitoData[hito].length > 0) count++;
+        } else {
+          hitoData[hito] = [];
+        }
+        renderTemas(hito);
+      }
+      document.getElementById('apuntesCount').textContent = count;
+      setSyncState('ok');
+    }
 
     // ══════════════════════════════════════
     // TAREAS — en tiempo real con onSnapshot
@@ -859,17 +989,12 @@ const firebaseConfig = {
           <div class="task-date">${escapeHtml(t.fecha || '—')}</div>
           <button class="task-delete" data-id="${t.id}" title="Eliminar">✕</button>
         `;
-        // Toggle done
         item.querySelector('.task-check').addEventListener('click', async (e) => {
-          const id = e.currentTarget.dataset.id;
-          const ref = doc(db, 'tareas', id);
-          await updateDoc(ref, { done: !t.done });
+          await updateDoc(doc(db, 'tareas', e.currentTarget.dataset.id), { done: !t.done });
         });
-        // Delete
         item.querySelector('.task-delete').addEventListener('click', async (e) => {
-          const id = e.currentTarget.dataset.id;
           if (confirm('¿Eliminar esta tarea?')) {
-            await deleteDoc(doc(db, 'tareas', id));
+            await deleteDoc(doc(db, 'tareas', e.currentTarget.dataset.id));
             showToast('Tarea eliminada');
           }
         });
@@ -881,16 +1006,11 @@ const firebaseConfig = {
       return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    // Escuchar tareas en tiempo real
     const tareasQuery = query(collection(db, 'tareas'), orderBy('createdAt', 'asc'));
     onSnapshot(tareasQuery, (snapshot) => {
-      const tasks = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-      renderTasks(tasks);
+      renderTasks(snapshot.docs.map(d => ({ id: d.id, ...d.data() })));
       setSyncState('ok');
-    }, (err) => {
-      console.error(err);
-      setSyncState('error');
-    });
+    }, (err) => { console.error(err); setSyncState('error'); });
 
     // ══════════════════════════════════════
     // ADD TASK
@@ -901,9 +1021,7 @@ const firebaseConfig = {
       if (!texto) return;
       setSyncState('syncing');
       await addDoc(collection(db, 'tareas'), {
-        texto,
-        fecha: fecha || '—',
-        done: false,
+        texto, fecha: fecha || '—', done: false,
         createdAt: new Date().toISOString()
       });
       setSyncState('ok');
@@ -911,14 +1029,63 @@ const firebaseConfig = {
       closeTaskModal();
     };
 
+    // ══════════════════════════════════════
+    // RESÚMENES — guardar con debounce
+    // ══════════════════════════════════════
+    const RESUMENES = ['r2','r3','r4','r5'];
+    const debounceResumen = {};
+
+    async function loadResumenes() {
+      for (const r of RESUMENES) {
+        const snap = await getDoc(doc(db, 'resumenes', r));
+        if (snap.exists()) {
+          const ta = document.getElementById('resumen-' + r);
+          if (ta) ta.value = snap.data().texto || '';
+        }
+      }
+    }
+
+    async function saveResumen(r) {
+      const ta = document.getElementById('resumen-' + r);
+      if (!ta) return;
+      const status = document.getElementById('status-' + r);
+      setSyncState('syncing');
+      if (status) status.textContent = 'Guardando...';
+      try {
+        await setDoc(doc(db, 'resumenes', r), {
+          texto: ta.value,
+          updatedAt: new Date().toISOString()
+        });
+        if (status) status.textContent = 'Guardado ✓';
+        setSyncState('ok');
+        setTimeout(() => { if (status) status.textContent = ''; }, 2000);
+      } catch(e) {
+        if (status) status.textContent = 'Error al guardar';
+        setSyncState('error');
+      }
+    }
+
+    RESUMENES.forEach(r => {
+      const ta = document.getElementById('resumen-' + r);
+      if (!ta) return;
+      ta.addEventListener('input', () => {
+        clearTimeout(debounceResumen[r]);
+        const status = document.getElementById('status-' + r);
+        if (status) status.textContent = 'Sin guardar...';
+        debounceResumen[r] = setTimeout(() => saveResumen(r), 1200);
+      });
+    });
+
     // ── LOAD ──
     setSyncState('syncing');
-    loadApuntes().catch(() => setSyncState('error'));
+    Promise.all([
+      loadHitos(),
+      loadResumenes()
+    ]).catch(() => setSyncState('error'));
 
   </script>
 
   <script>
-    // ── NON-MODULE HELPERS ──
     function toggleApunte(header) {
       const body = header.nextElementSibling;
       body.classList.toggle('open');
@@ -936,15 +1103,12 @@ const firebaseConfig = {
       document.getElementById('taskModal').classList.remove('open');
     }
 
-    // Cerrar modal con Escape
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') closeTaskModal();
     });
-    // Cerrar modal al hacer click fuera
     document.getElementById('taskModal').addEventListener('click', function(e) {
       if (e.target === this) closeTaskModal();
     });
-    // Enter en el modal confirma
     document.addEventListener('keydown', e => {
       if (e.key === 'Enter' && document.getElementById('taskModal').classList.contains('open')) {
         if (document.activeElement !== document.getElementById('taskDateInput')) return;
